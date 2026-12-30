@@ -201,8 +201,8 @@ async function load() {
     $(id).innerHTML = `<h2>${title}<span class="count">${met === rows.length ? done : met + " of " + rows.length + " met"}</span></h2>` +
       rows.map(c => `<div class="cond"><div class="mark ${c.met ? "yes" : "no"}">${c.met ? "&#10003;" : "&#10005;"}</div>` +
         `<div class="cbody"><div class="n">${esc(c.name)}</div>` +
-        `<div class="nn"><div><span>Now</span><b>${esc(c.now)}</b><i>${esc(c.what)}</i></div>` +
-        `<div><span>Needed</span><b>${esc(c.need)}</b></div></div></div></div>`).join("");
+        `<div class="nn"><div><span>Now</span><b>${esc(c.now || "")}</b><i>${esc(c.what || "")}</i></div>` +
+        `<div><span>Needed</span><b>${esc(c.need || "updating")}</b></div></div></div></div>`).join("");
   };
   if (s.conditions) {
     cond("cond-long", "To go long BTC and ETH", s.conditions.long, "all met");
