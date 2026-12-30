@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BTC trend bot - paper account</title>
+<style>
+  :root {
+    --bg: #f5f7fa; --card: #ffffff; --line: #e3e8ef; --text: #1c2733; --muted: #66758a;
+    --accent: #2563a8; --btc: #c98a1b; --up: #1a7f4e; --down: #b23b3b; --warn-bg: #fff6e0; --warn: #8a5a00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12171e; --card: #1a212b; --line: #2a3441; --text: #e6ebf2; --muted: #93a1b5;
+      --accent: #6aa7e8; --btc: #e0aa4a; --up: #4cc38a; --down: #e57373; --warn-bg: #3a2f14; --warn: #f0c36a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 14px; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin-bottom: 10px; }
+  h1 { font-size: 20px; margin: 0; }
+  h2 { font-size: 15px; margin: 0 0 8px; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600;
+         background: var(--line); color: var(--text); }
+  .note { background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 8px 12px; font-size: 13px; margin-bottom: 10px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 10px; }
+  @media (max-width: 720px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .stat .k { color: var(--muted); font-size: 12px; }
+  .stat .v { font-size: 20px; font-weight: 650; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .stat .s { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .up { color: var(--up); } .down { color: var(--down); }
+  .block { margin-bottom: 10px; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .dot { display: inline-block; width: 10px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+  svg { width: 100%; height: 240px; display: block; }
+  .empty { color: var(--muted); font-size: 14px; padding: 6px 0; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 7px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+  tr:last-child td { border-bottom: 0; }
+  footer { color: var(--muted); font-size: 12px; padding: 6px 2px 20px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>BTC trend bot <span class="tag" id="state">loading</span></h1>
+      <div class="sub">Paper account. Pretend money only, no orders are sent.</div>
+    </div>
+    <div class="sub" id="updated"></div>
+  </header>
+
+  <div class="note" id="stale" hidden></div>
+
+  <div class="grid">
+    <div class="card stat"><div class="k">Account value</div><div class="v" id="value">-</div><div class="s" id="started"></div></div>
+    <div class="card stat"><div class="k">Return since start</div><div class="v" id="ret">-</div><div class="s" id="btcret"></div></div>
+    <div class="card stat"><div class="k">Worst fall since start</div><div class="v" id="dd">-</div><div class="s">from the highest value</div></div>
+    <div class="card stat"><div class="k">BTC / ETH price</div><div class="v" id="px">-</div><div class="s" id="candle"></div></div>
+  </div>
+
+  <div class="card block">
+    <h2>Account value against holding BTC</h2>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--accent)"></span>Bot</span>
+      <span><span class="dot" style="background:var(--btc)"></span>Holding BTC</span>
+    </div>
+    <div id="chart"></div>
+  </div>
+
+  <div class="card block">
+    <h2>Open positions</h2>
+    <div class="scroll" id="positions"></div>
+  </div>
+
+  <div class="card block">
+    <h2>Closed trades since the start</h2>
+    <div class="scroll" id="trades"></div>
+  </div>
+
+  <footer>
+    The bot checks once every 4 hours, a few minutes after each 4-hour candle closes. Times are in IST.
+    Small Keltner trades made while the main strategy is waiting are included in the account value but not listed one by one.
+    <a href="https://github.com/jagadeeshkmanne/btc-trend-bot">Code and rules</a>
+  </footer>
+</div>
+
+<script>
+const RAW = "https://raw.githubusercontent.com/jagadeeshkmanne/btc-trend-bot/main/";
+const START_VALUE = 10000;
+const $ = id => document.getElementById(id);
+
+async function get(path) {
+  for (const base of [RAW, ""]) {
+    try {
+      const r = await fetch(base + path + "?t=" + Date.now(), { cache: "no-store" });
+      if (r.ok) return await r.text();
+    } catch (e) {}
+  }
+  return "";
+}
+
+function csv(text) {
+  const lines = text.trim().split("\n").filter(x => x.trim());
+  if (lines.length < 2) return [];
+  const head = lines[0].split(",");
+  return lines.slice(1).map(l => {
+    const c = l.split(",");
+    const o = {};
+    head.forEach((h, i) => o[h] = c[i]);
+    return o;
+  });
+}
+
+const utc = s => new Date(String(s).replace(" ", "T") + "Z");
+const ist = d => d.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false });
+const num = (x, d = 0) => Number(x).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = x => (x >= 0 ? "+" : "") + (x * 100).toFixed(2) + "%";
+const cls = x => x > 0 ? "up" : x < 0 ? "down" : "";
+const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+
+function table(head, rows) {
+  return "<table><tr>" + head.map(h => "<th>" + h + "</th>").join("") + "</tr>" +
+    rows.map(r => "<tr>" + r.map(c => "<td>" + c + "</td>").join("") + "</tr>").join("") + "</table>";
+}
+
+function chart(rows) {
+  if (rows.length < 2) return '<div class="empty">The chart appears after the first few 4-hour candles.</div>';
+  const W = Math.max(300, $("chart").clientWidth || 900), H = 240, L = 54, R = 10, T = 10, B = 24;
+  const bot = rows.map(r => +r.value);
+  const b0 = +rows[0].btc;
+  const hold = rows.map(r => START_VALUE * (+r.btc) / b0);
+  const all = bot.concat(hold);
+  let lo = Math.min(...all), hi = Math.max(...all);
+  const pad = (hi - lo) * 0.08 || 50; lo -= pad; hi += pad;
+  const x = i => L + (W - L - R) * i / (rows.length - 1);
+  const y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+  const path = a => a.map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1)).join(" ");
+  let g = "";
+  for (let k = 0; k <= 4; k++) {
+    const v = lo + (hi - lo) * k / 4;
+    g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>` +
+         `<text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${num(v)}</text>`;
+  }
+  const lab = i => ist(utc(rows[i].candle_open_utc)).split(",")[0];
+  g += `<text x="${L}" y="${H - 6}" font-size="11" fill="var(--muted)">${lab(0)}</text>` +
+       `<text x="${W - R}" y="${H - 6}" text-anchor="end" font-size="11" fill="var(--muted)">${lab(rows.length - 1)}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}">${g}` +
+    `<path d="${path(hold)}" fill="none" stroke="var(--btc)" stroke-width="1.6"/>` +
+    `<path d="${path(bot)}" fill="none" stroke="var(--accent)" stroke-width="2.2"/></svg>`;
+}
+
+async function load() {
+  const [st, eq, tr] = await Promise.all([get("paper/status.json"), get("paper/equity.csv"), get("paper/trades.csv")]);
+  if (!st) { $("stale").hidden = false; $("stale").textContent = "Could not load the bot's data. Try again in a few minutes."; return; }
+  const s = JSON.parse(st);
+  const upd = utc(s.updated_utc), start = utc(s.paper_start_utc);
+  const hours = (Date.now() - upd) / 36e5;
+
+  $("state").textContent = s.state;
+  $("updated").textContent = "Last check " + ist(upd) + " IST";
+  $("stale").hidden = hours < 6;
+  if (hours >= 6) $("stale").textContent = "The last check was " + Math.round(hours) + " hours ago. The bot should check every 4 hours, so a run may have been skipped.";
+  $("value").textContent = num(s.value, 2);
+  $("started").textContent = s.started ? "started " + ist(start) + " with " + num(START_VALUE) : "starts " + ist(start) + " IST";
+  $("ret").textContent = pct(s.return_since_start); $("ret").className = "v " + cls(s.return_since_start);
+  $("btcret").textContent = "holding BTC: " + pct(s.btc_since_start);
+  $("dd").textContent = (s.worst_fall_since_start * 100).toFixed(2) + "%";
+  $("px").textContent = num(s.btc_price) + " / " + num(s.eth_price);
+  $("candle").textContent = "candle closed " + ist(utc(s.last_closed_candle_utc));
+
+  $("chart").innerHTML = chart(csv(eq));
+
+  const pos = s.positions.map(p => [
+    (p.side === "long" ? "Long " : "Short ") + esc(p.coin) + (p.pending ? " (fills at next open)" : ""),
+    (p.account_share * 100).toFixed(0) + "%", (+p.size_x).toFixed(2) + "x", num(p.entry_price, 2), num(p.stop_price, 2), ist(utc(p.opened))]);
+  for (const [c, v] of Object.entries(s.keltner_positions_x || {}))
+    pos.push([(v > 0 ? "Long " : "Short ") + esc(c) + " (Keltner, while waiting)", "whole", Math.abs(v).toFixed(2) + "x", "", "", ""]);
+  $("positions").innerHTML = pos.length
+    ? table(["Position", "Part of account", "Size", "Entry", "Stop", "Opened"], pos)
+    : '<div class="empty">None. The account is in cash.</div>';
+
+  const trades = csv(tr).reverse().map(t => {
+    const res = +t.account_result;
+    const reason = t.reason === "stop" && res > 0 ? "trailing stop" : t.reason;
+    return [ist(utc(t.exit_time)), (t.side === "L" || t.side === "long" ? "Long " : "Short ") + esc(t.coin),
+      `<span class="${cls(res)}">${pct(res)}</span>`, esc(reason),
+      (+t.account_share * 100).toFixed(0) + "%", (+t.size_x).toFixed(2) + "x", num(t.entry_price, 2), num(t.exit_price, 2)];
+  });
+  $("trades").innerHTML = trades.length
+    ? table(["Closed", "Trade", "Result", "Reason", "Part of account", "Size", "Entry", "Exit"], trades)
+    : '<div class="empty">None yet.</div>';
+}
+load();
+window.addEventListener("resize", load);
+setInterval(load, 5 * 60 * 1000);
+</script>
+</body>
+</html>
