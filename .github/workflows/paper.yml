@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: paper-bot
@@ -29,5 +30,15 @@ jobs:
           git config user.name "paper-bot"
           git config user.email "paper-bot@users.noreply.github.com"
           git add paper PAPER.md
+          git reset -q paper/alert.md 2>/dev/null || true
           git diff --cached --quiet || git commit -m "paper update"
           git push
+      - name: Email alert when a trade opens or closes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f paper/alert.md ]; then
+            head -n 1 paper/alert.md > /tmp/title.txt
+            tail -n +2 paper/alert.md > /tmp/body.md
+            gh issue create --title "$(cat /tmp/title.txt)" --body-file /tmp/body.md --assignee "${{ github.repository_owner }}"
+          fi

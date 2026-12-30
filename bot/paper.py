@@ -159,10 +159,60 @@ def write(status, equity, trades):
     pathlib.Path("PAPER.md").write_text("\n".join(L))
 
 
+def pos_key(p):
+    return (p["side"], p["coin"], str(p["opened"]))
+
+
+def trade_key(t):
+    return (str(t["entry_time"]), str(t["exit_time"]), str(t["side"]), str(t["coin"]))
+
+
+def previous():
+    """Positions and closed trades written by the last run, so that only new ones raise an alert."""
+    try:
+        old_pos = {pos_key(p) for p in json.loads((OUT / "status.json").read_text())["positions"]}
+    except (OSError, ValueError, KeyError):
+        return None, None
+    try:
+        old_trades = {trade_key(t) for t in pd.read_csv(OUT / "trades.csv").to_dict("records")}
+    except (OSError, ValueError):
+        old_trades = set()
+    return old_pos, old_trades
+
+
+def alerts(status, trades, old_pos, old_trades):
+    """One line per trade opened or closed since the last run."""
+    lines = []
+    for p in status["positions"]:
+        if pos_key(p) not in old_pos:
+            when = "opens at the next 4-hour candle" if p["pending"] else f"opened {ist(pd.Timestamp(p['opened']))}"
+            lines.append(f"OPENED {p['side']} {p['coin']}: {p['account_share']:.0%} of the account at {p['size_x']:.2f}x, "
+                         f"entry {p['entry_price']:,.2f}, stop {p['stop_price']:,.2f} ({when})")
+    for t in trades:
+        if trade_key(t) not in old_trades:
+            why = "trailing stop" if t["reason"] == "stop" and t["account_result"] > 0 else t["reason"]
+            when = "closes at the next 4-hour candle" if t["pending"] else f"closed {ist(t['exit_time'])}"
+            lines.append(f"CLOSED {t['side']} {t['coin']}: {fmt_pct(t['account_result'])} on {t['account_share']:.0%} of the account, "
+                         f"entry {t['entry_price']:,.2f}, exit {t['exit_price']:,.2f}, reason: {why} ({when})")
+    return lines
+
+
 def main():
+    old_pos, old_trades = previous()
     status, equity, trades = build()
     write(status, equity, trades)
+    lines = alerts(status, trades, old_pos, old_trades) if old_pos is not None else []
+    note = OUT / "alert.md"
+    if lines:
+        title = ("Paper trade: " + "; ".join(x.split(":")[0].title() for x in lines))[:120]
+        body = "\n".join("- " + x for x in lines) + (
+            f"\n\nAccount value {status['value']:,.2f} USDT ({fmt_pct(status['return_since_start'])} since the start). "
+            "Pretend money only, no orders are sent.\n\nDashboard: https://jagadeeshkmanne.github.io/btc-trend-bot/\n")
+        note.write_text(title + "\n" + body)
+    elif note.exists():
+        note.unlink()
     print(json.dumps({k: status[k] for k in ("last_closed_candle_utc", "state", "value", "return_since_start", "positions", "keltner_positions_x")}, indent=2))
+    print("alerts:", lines or "none")
 
 
 if __name__ == "__main__":

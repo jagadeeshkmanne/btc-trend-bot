@@ -1,5 +1,7 @@
 # BTC trend bot (paper trading)
 
+**Live dashboard: https://jagadeeshkmanne.github.io/btc-trend-bot/**
+
 A trend-following strategy for BTC and ETH, running as a **paper account**: pretend money, no orders sent, no exchange keys.
 
 **Current paper results: [PAPER.md](PAPER.md)**
