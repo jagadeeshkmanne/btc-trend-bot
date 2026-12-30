@@ -2,7 +2,7 @@
 
 Pretend money only. No orders are sent and no exchange keys are used.
 
-Updated 30 Dec 2026 23:42 IST, using candles closed up to 30 Dec 2026 21:30 IST.
+Updated 30 Dec 2026 23:55 IST, using candles closed up to 30 Dec 2026 21:30 IST.
 
 The paper account starts at 30 Dec 2026 21:30 IST. Nothing to show yet.
 
