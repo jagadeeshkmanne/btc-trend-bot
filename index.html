@@ -34,6 +34,14 @@
   .stat .s { color: var(--muted); font-size: 12px; margin-top: 2px; }
   .up { color: var(--up); } .down { color: var(--down); }
   .block { margin-bottom: 10px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  @media (max-width: 720px) { .two { grid-template-columns: 1fr; } }
+  .cond { display: flex; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); }
+  .mark { flex: 0 0 22px; height: 22px; border-radius: 50%; color: #fff; font-size: 13px; font-weight: 700;
+          display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .mark.yes { background: var(--up); } .mark.no { background: var(--muted); }
+  .cond .n { font-size: 14px; } .cond .w { color: var(--muted); font-size: 12px; }
+  .count { float: right; font-size: 12px; font-weight: 600; color: var(--muted); }
   .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
   .dot { display: inline-block; width: 10px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
   svg { width: 100%; height: 240px; display: block; }
@@ -76,6 +84,11 @@
     <div id="chart"></div>
   </div>
 
+  <div class="two">
+    <div class="card" id="cond-long"></div>
+    <div class="card" id="cond-short"></div>
+  </div>
+
   <div class="card block">
     <h2>Open positions</h2>
     <div class="scroll" id="positions"></div>
@@ -88,7 +101,7 @@
 
   <footer>
     The bot checks once every 4 hours, a few minutes after each 4-hour candle closes. Times are in IST.
-    Small Keltner trades made while the main strategy is waiting are included in the account value but not listed one by one.
+    A side opens when all of its conditions are met on a closed 4-hour candle. Small Keltner trades made while the main strategy is waiting are included in the account value but not listed one by one.
     <a href="https://github.com/jagadeeshkmanne/btc-trend-bot">Code and rules</a>
   </footer>
 </div>
@@ -178,6 +191,17 @@ async function load() {
   $("candle").textContent = "candle closed " + ist(utc(s.last_closed_candle_utc));
 
   $("chart").innerHTML = chart(csv(eq));
+
+  const cond = (id, title, rows, done) => {
+    const met = rows.filter(c => c.met).length;
+    $(id).innerHTML = `<h2>${title}<span class="count">${met === rows.length ? done : met + " of " + rows.length + " met"}</span></h2>` +
+      rows.map(c => `<div class="cond"><div class="mark ${c.met ? "yes" : "no"}">${c.met ? "&#10003;" : "&#10005;"}</div>` +
+        `<div><div class="n">${esc(c.name)}</div><div class="w">Now: ${esc(c.now)}</div></div></div>`).join("");
+  };
+  if (s.conditions) {
+    cond("cond-long", "To go long BTC and ETH", s.conditions.long, "all met");
+    cond("cond-short", "To short ETH", s.conditions.short, "all met");
+  }
 
   const pos = s.positions.map(p => [
     (p.side === "long" ? "Long " : "Short ") + esc(p.coin) + (p.pending ? " (fills at next open)" : ""),

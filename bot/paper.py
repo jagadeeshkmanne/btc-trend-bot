@@ -70,6 +70,28 @@ def build(now_ms=None):
     kelt = {s: round(float(v.iloc[-2]), 3) for s, v in res["keltner_position"].items()}
     kelt = {s: v * strategy.KELT_WEIGHT / 2 for s, v in kelt.items() if v != 0}
 
+    d = sig["detail"].iloc[-2]
+    gap = lambda a, b: float(a / b - 1)
+    drop = gap(d.price, d.high35)
+    conditions = {
+        "long": [
+            {"name": "4-hour trend is up (EMA 50 above EMA 200)", "met": bool(d.ema50_4h > d.ema200_4h),
+             "now": f"EMA 50 is {gap(d.ema50_4h, d.ema200_4h):+.1%} against EMA 200"},
+            {"name": "Daily trend is up (EMA 50 above EMA 200, yesterday's close)", "met": bool(d.ema50_1d > d.ema200_1d),
+             "now": f"EMA 50 is {gap(d.ema50_1d, d.ema200_1d):+.1%} against EMA 200"},
+            {"name": "Price is above its 9-month average", "met": bool(d.price > d.macro_avg),
+             "now": f"price {d.price:,.0f}, average {d.macro_avg:,.0f} ({gap(d.price, d.macro_avg):+.1%})"},
+        ],
+        "short": [
+            {"name": "BTC is more than 10% below its 35-day high", "met": bool(drop < -strategy.DROP_FROM_HIGH),
+             "now": f"{drop:+.1%} from the high of {d.high35:,.0f}"},
+            {"name": "Daily MACD is below its signal line (yesterday's close)", "met": bool(d.macd_1d < d.macd_signal_1d),
+             "now": f"MACD {d.macd_1d:,.0f}, signal {d.macd_signal_1d:,.0f}"},
+        ],
+    }
+    assert all(c["met"] for c in conditions["long"]) == bool(sig["up"][-2])
+    assert all(c["met"] for c in conditions["short"]) == bool(sig["down"][-2])
+
     status = {
         "updated_utc": time.strftime("%Y-%m-%d %H:%M", time.gmtime()),
         "last_closed_candle_utc": str(last + pd.Timedelta(hours=4)),
@@ -82,6 +104,7 @@ def build(now_ms=None):
         "btc_price": float(btc.c.iloc[-2]),
         "eth_price": float(eth.c.iloc[-2]),
         "btc_since_start": float(btc.c.iloc[-2] / btc.c[btc.index < PAPER_START].iloc[-1] - 1) if started else 0.0,
+        "conditions": conditions,
         "positions": positions,
         "keltner_positions_x": kelt,
     }
@@ -109,6 +132,10 @@ def write(status, equity, trades):
           f"| BTC since start | {fmt_pct(status['btc_since_start'])} |",
           f"| Market state | {status['state']} |",
           f"| BTC / ETH price | {status['btc_price']:,.0f} / {status['eth_price']:,.0f} |", ""]
+    for side, title in (("long", "Conditions to go long BTC and ETH"), ("short", "Conditions to short ETH")):
+        rows = status["conditions"][side]
+        L += [f"## {title} ({sum(c['met'] for c in rows)} of {len(rows)} met)", "", "| | Condition | Now |", "|---|---|---|"]
+        L += [f"| {'yes' if c['met'] else 'no'} | {c['name']} | {c['now']} |" for c in rows] + [""]
     L += ["## Open positions", ""]
     if status["positions"] or status["keltner_positions_x"]:
         L += ["| Part of account | Side | Coin | Size | Entry | Stop | Opened | Note |", "|---|---|---|---|---|---|---|---|"]

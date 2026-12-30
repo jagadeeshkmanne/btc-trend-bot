@@ -75,7 +75,14 @@ def trend_signals(btc):
     up = (e50 > e200).values & (d_up == True) & (c > macro).values            # noqa: E712
     down = (c / high35 - 1 < -DROP_FROM_HIGH).values & (d_down == True)        # noqa: E712
     deep = (c / high180 - 1).fillna(0).values <= -0.20
+    signal = ema(macd, 9)
+    detail = pd.DataFrame({
+        "price": c, "ema50_4h": e50, "ema200_4h": e200, "macro_avg": macro, "high35": high35,
+        "ema50_1d": ema(daily, 50).shift(1).reindex(day).values, "ema200_1d": ema(daily, 200).shift(1).reindex(day).values,
+        "macd_1d": macd.shift(1).reindex(day).values, "macd_signal_1d": signal.shift(1).reindex(day).values,
+    }, index=btc.index)
     return {
+        "detail": detail,
         "up": up,
         "down": down,
         "short_tier": np.where(deep, 1.0, 0.5),
