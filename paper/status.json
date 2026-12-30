@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-30 18:08",
+  "updated_utc": "2026-12-30 18:12",
   "last_closed_candle_utc": "2026-12-30 16:00:00",
   "paper_start_utc": "2026-12-30 16:00:00",
   "started": false,
@@ -13,31 +13,41 @@
   "conditions": {
     "long": [
       {
-        "name": "4-hour trend is up (EMA 50 above EMA 200)",
+        "name": "4-hour trend is up",
+        "what": "4-hour EMA 50",
         "met": false,
-        "now": "EMA 50 is -5.5% against EMA 200"
+        "now": "48,327",
+        "need": "above 51,127 (the 4-hour EMA 200)"
       },
       {
-        "name": "Daily trend is up (EMA 50 above EMA 200, yesterday's close)",
+        "name": "Daily trend is up",
+        "what": "Daily EMA 50",
         "met": false,
-        "now": "EMA 50 is -18.8% against EMA 200"
+        "now": "54,734",
+        "need": "above 67,447 (the daily EMA 200)"
       },
       {
         "name": "Price is above its 9-month average",
+        "what": "BTC price",
         "met": false,
-        "now": "price 48,892, average 69,757 (-29.9%)"
+        "now": "48,892",
+        "need": "above 69,757 (the 9-month average)"
       }
     ],
     "short": [
       {
-        "name": "BTC is more than 10% below its 35-day high",
+        "name": "BTC has fallen from its recent high",
+        "what": "Fall from the 35-day high",
         "met": true,
-        "now": "-20.7% from the high of 61,673"
+        "now": "20.7% (price 48,892, high 61,673)",
+        "need": "more than 10%"
       },
       {
-        "name": "Daily MACD is below its signal line (yesterday's close)",
+        "name": "Daily momentum is falling",
+        "what": "Daily MACD",
         "met": false,
-        "now": "MACD -1,469, signal -2,427"
+        "now": "-1,469",
+        "need": "below -2,427 (its signal line)"
       }
     ]
   },

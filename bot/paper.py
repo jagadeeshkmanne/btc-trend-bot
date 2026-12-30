@@ -75,18 +75,18 @@ def build(now_ms=None):
     drop = gap(d.price, d.high35)
     conditions = {
         "long": [
-            {"name": "4-hour trend is up (EMA 50 above EMA 200)", "met": bool(d.ema50_4h > d.ema200_4h),
-             "now": f"EMA 50 is {gap(d.ema50_4h, d.ema200_4h):+.1%} against EMA 200"},
-            {"name": "Daily trend is up (EMA 50 above EMA 200, yesterday's close)", "met": bool(d.ema50_1d > d.ema200_1d),
-             "now": f"EMA 50 is {gap(d.ema50_1d, d.ema200_1d):+.1%} against EMA 200"},
-            {"name": "Price is above its 9-month average", "met": bool(d.price > d.macro_avg),
-             "now": f"price {d.price:,.0f}, average {d.macro_avg:,.0f} ({gap(d.price, d.macro_avg):+.1%})"},
+            {"name": "4-hour trend is up", "what": "4-hour EMA 50", "met": bool(d.ema50_4h > d.ema200_4h),
+             "now": f"{d.ema50_4h:,.0f}", "need": f"above {d.ema200_4h:,.0f} (the 4-hour EMA 200)"},
+            {"name": "Daily trend is up", "what": "Daily EMA 50", "met": bool(d.ema50_1d > d.ema200_1d),
+             "now": f"{d.ema50_1d:,.0f}", "need": f"above {d.ema200_1d:,.0f} (the daily EMA 200)"},
+            {"name": "Price is above its 9-month average", "what": "BTC price", "met": bool(d.price > d.macro_avg),
+             "now": f"{d.price:,.0f}", "need": f"above {d.macro_avg:,.0f} (the 9-month average)"},
         ],
         "short": [
-            {"name": "BTC is more than 10% below its 35-day high", "met": bool(drop < -strategy.DROP_FROM_HIGH),
-             "now": f"{drop:+.1%} from the high of {d.high35:,.0f}"},
-            {"name": "Daily MACD is below its signal line (yesterday's close)", "met": bool(d.macd_1d < d.macd_signal_1d),
-             "now": f"MACD {d.macd_1d:,.0f}, signal {d.macd_signal_1d:,.0f}"},
+            {"name": "BTC has fallen from its recent high", "what": "Fall from the 35-day high", "met": bool(drop < -strategy.DROP_FROM_HIGH),
+             "now": f"{-drop:.1%} (price {d.price:,.0f}, high {d.high35:,.0f})", "need": f"more than {strategy.DROP_FROM_HIGH:.0%}"},
+            {"name": "Daily momentum is falling", "what": "Daily MACD", "met": bool(d.macd_1d < d.macd_signal_1d),
+             "now": f"{d.macd_1d:,.0f}", "need": f"below {d.macd_signal_1d:,.0f} (its signal line)"},
         ],
     }
     assert all(c["met"] for c in conditions["long"]) == bool(sig["up"][-2])
@@ -134,8 +134,8 @@ def write(status, equity, trades):
           f"| BTC / ETH price | {status['btc_price']:,.0f} / {status['eth_price']:,.0f} |", ""]
     for side, title in (("long", "Conditions to go long BTC and ETH"), ("short", "Conditions to short ETH")):
         rows = status["conditions"][side]
-        L += [f"## {title} ({sum(c['met'] for c in rows)} of {len(rows)} met)", "", "| | Condition | Now |", "|---|---|---|"]
-        L += [f"| {'yes' if c['met'] else 'no'} | {c['name']} | {c['now']} |" for c in rows] + [""]
+        L += [f"## {title} ({sum(c['met'] for c in rows)} of {len(rows)} met)", "", "| Met | Condition | Now | Needed |", "|---|---|---|---|"]
+        L += [f"| {'yes' if c['met'] else 'no'} | {c['name']} | {c['what']}: {c['now']} | {c['need']} |" for c in rows] + [""]
     L += ["## Open positions", ""]
     if status["positions"] or status["keltner_positions_x"]:
         L += ["| Part of account | Side | Coin | Size | Entry | Stop | Opened | Note |", "|---|---|---|---|---|---|---|---|"]

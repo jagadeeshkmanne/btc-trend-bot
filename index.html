@@ -40,7 +40,11 @@
   .mark { flex: 0 0 22px; height: 22px; border-radius: 50%; color: #fff; font-size: 13px; font-weight: 700;
           display: flex; align-items: center; justify-content: center; margin-top: 1px; }
   .mark.yes { background: var(--up); } .mark.no { background: var(--muted); }
-  .cond .n { font-size: 14px; } .cond .w { color: var(--muted); font-size: 12px; }
+  .cbody { flex: 1; } .cond .n { font-size: 14px; font-weight: 600; }
+  .nn { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+  .nn span { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+  .nn b { display: block; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .nn i { display: block; font-style: normal; color: var(--muted); font-size: 12px; }
   .count { float: right; font-size: 12px; font-weight: 600; color: var(--muted); }
   .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
   .dot { display: inline-block; width: 10px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
@@ -196,7 +200,9 @@ async function load() {
     const met = rows.filter(c => c.met).length;
     $(id).innerHTML = `<h2>${title}<span class="count">${met === rows.length ? done : met + " of " + rows.length + " met"}</span></h2>` +
       rows.map(c => `<div class="cond"><div class="mark ${c.met ? "yes" : "no"}">${c.met ? "&#10003;" : "&#10005;"}</div>` +
-        `<div><div class="n">${esc(c.name)}</div><div class="w">Now: ${esc(c.now)}</div></div></div>`).join("");
+        `<div class="cbody"><div class="n">${esc(c.name)}</div>` +
+        `<div class="nn"><div><span>Now</span><b>${esc(c.now)}</b><i>${esc(c.what)}</i></div>` +
+        `<div><span>Needed</span><b>${esc(c.need)}</b></div></div></div></div>`).join("");
   };
   if (s.conditions) {
     cond("cond-long", "To go long BTC and ETH", s.conditions.long, "all met");

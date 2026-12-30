@@ -2,7 +2,7 @@
 
 Pretend money only. No orders are sent and no exchange keys are used.
 
-Updated 30 Dec 2026 23:38 IST, using candles closed up to 30 Dec 2026 21:30 IST.
+Updated 30 Dec 2026 23:42 IST, using candles closed up to 30 Dec 2026 21:30 IST.
 
 The paper account starts at 30 Dec 2026 21:30 IST. Nothing to show yet.
 
@@ -18,18 +18,18 @@ The paper account starts at 30 Dec 2026 21:30 IST. Nothing to show yet.
 
 ## Conditions to go long BTC and ETH (0 of 3 met)
 
-| | Condition | Now |
-|---|---|---|
-| no | 4-hour trend is up (EMA 50 above EMA 200) | EMA 50 is -5.5% against EMA 200 |
-| no | Daily trend is up (EMA 50 above EMA 200, yesterday's close) | EMA 50 is -18.8% against EMA 200 |
-| no | Price is above its 9-month average | price 48,892, average 69,757 (-29.9%) |
+| Met | Condition | Now | Needed |
+|---|---|---|---|
+| no | 4-hour trend is up | 4-hour EMA 50: 48,327 | above 51,127 (the 4-hour EMA 200) |
+| no | Daily trend is up | Daily EMA 50: 54,734 | above 67,447 (the daily EMA 200) |
+| no | Price is above its 9-month average | BTC price: 48,892 | above 69,757 (the 9-month average) |
 
 ## Conditions to short ETH (1 of 2 met)
 
-| | Condition | Now |
-|---|---|---|
-| yes | BTC is more than 10% below its 35-day high | -20.7% from the high of 61,673 |
-| no | Daily MACD is below its signal line (yesterday's close) | MACD -1,469, signal -2,427 |
+| Met | Condition | Now | Needed |
+|---|---|---|---|
+| yes | BTC has fallen from its recent high | Fall from the 35-day high: 20.7% (price 48,892, high 61,673) | more than 10% |
+| no | Daily momentum is falling | Daily MACD: -1,469 | below -2,427 (its signal line) |
 
 ## Open positions
 
