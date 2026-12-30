@@ -1,0 +1,15 @@
+{
+  "updated_utc": "2026-12-30 15:27",
+  "last_closed_candle_utc": "2026-12-30 12:00:00",
+  "paper_start_utc": "2026-12-30 16:00:00",
+  "started": false,
+  "state": "waiting",
+  "value": 10000.0,
+  "return_since_start": 0.0,
+  "worst_fall_since_start": 0.0,
+  "btc_price": 48673.83,
+  "eth_price": 1579.36,
+  "btc_since_start": 0.0,
+  "positions": [],
+  "keltner_positions_x": {}
+}

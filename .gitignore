@@ -1,33 +1,4 @@
-# Secrets — NEVER push
-.env
-config/testnet.json
-config/production.json
-
-# Runtime data
-data/
-*.log
 __pycache__/
-botenv/
-
-# Generated backtest results (re-run scripts to regenerate)
-*_results.json
-.claude/
-
-# OS / editor junk
+*.pyc
+.venv/
 .DS_Store
-*.bak
-
-# Large workspaces (not source code)
-freqai_lab/
-backups/
-backtest/_archive/
-
-# Built dashboard bundle (regenerate with `cd dashboard-react && npm run build`)
-static/bots/
-
-# Gainium backtester library (cloned from github.com/Gainium/backtester)
-backtest/gainium/node_modules/
-backtest/gainium/dist/
-
-# Jesse validation venv (recreate: python3.11 -m venv .venv-jesse && pip install jesse)
-.venv-jesse/
