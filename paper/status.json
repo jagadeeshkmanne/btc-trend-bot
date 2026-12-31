@@ -1,37 +1,37 @@
 {
-  "updated_utc": "2026-12-30 22:00",
-  "last_closed_candle_utc": "2026-12-30 20:00:00",
+  "updated_utc": "2026-12-31 06:04",
+  "last_closed_candle_utc": "2026-12-31 04:00:00",
   "paper_start_utc": "2026-12-30 16:00:00",
   "started": true,
   "state": "waiting",
   "value": 10000.0,
   "return_since_start": 0.0,
   "worst_fall_since_start": 0.0,
-  "btc_price": 48417.16,
-  "eth_price": 1560.82,
-  "btc_since_start": -0.009706752101684146,
+  "btc_price": 51128.1,
+  "eth_price": 1645.05,
+  "btc_since_start": 0.045741059737288925,
   "conditions": {
     "long": [
       {
         "name": "4-hour trend is up",
         "what": "4-hour EMA 50",
         "met": false,
-        "now": "48,331",
-        "need": "above 51,100 (the 4-hour EMA 200)"
+        "now": "48,503",
+        "need": "above 51,089 (the 4-hour EMA 200)"
       },
       {
         "name": "Daily trend is up",
         "what": "Daily EMA 50",
         "met": false,
-        "now": "54,734",
-        "need": "above 67,447 (the daily EMA 200)"
+        "now": "54,548",
+        "need": "above 67,274 (the daily EMA 200)"
       },
       {
         "name": "Price is above its 9-month average",
         "what": "BTC price",
         "met": false,
-        "now": "48,417",
-        "need": "above 69,746 (the 9-month average)"
+        "now": "51,128",
+        "need": "above 69,723 (the 9-month average)"
       }
     ],
     "short": [
@@ -39,15 +39,15 @@
         "name": "BTC has fallen from its recent high",
         "what": "Fall from the 35-day high",
         "met": true,
-        "now": "21.5% (price 48,417, high 61,673)",
+        "now": "17.1% (price 51,128, high 61,673)",
         "need": "more than 10%"
       },
       {
         "name": "Daily momentum is falling",
         "what": "Daily MACD",
         "met": false,
-        "now": "-1,469",
-        "need": "below -2,427 (its signal line)"
+        "now": "-1,219",
+        "need": "below -2,186 (its signal line)"
       }
     ]
   },
