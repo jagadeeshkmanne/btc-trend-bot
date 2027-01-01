@@ -2,7 +2,7 @@
 
 Pretend money only. No orders are sent and no exchange keys are used.
 
-Updated 01 Jan 2027 06:52 IST, using candles closed up to 01 Jan 2027 05:30 IST.
+Updated 01 Jan 2027 18:09 IST, using candles closed up to 01 Jan 2027 17:30 IST.
 
 | | |
 |---|---|
@@ -10,24 +10,24 @@ Updated 01 Jan 2027 06:52 IST, using candles closed up to 01 Jan 2027 05:30 IST.
 | Value now | 10,000.00 USDT |
 | Return since start | +0.00% |
 | Worst fall since start | 0.00% |
-| BTC since start | +1.00% |
+| BTC since start | +1.18% |
 | Market state | waiting |
-| BTC / ETH price | 49,383 / 1,600 |
+| BTC / ETH price | 49,468 / 1,614 |
 
 ## Conditions to go long BTC and ETH (0 of 3 met)
 
 | Met | Condition | Now | Needed |
 |---|---|---|---|
-| no | 4-hour trend is up | 4-hour EMA 50: 48,792 | above 51,043 (the 4-hour EMA 200) |
-| no | Daily trend is up | Daily EMA 50: 54,548 | above 67,274 (the daily EMA 200) |
-| no | Price is above its 9-month average | BTC price: 49,383 | above 69,672 (the 9-month average) |
+| no | 4-hour trend is up | 4-hour EMA 50: 48,858 | above 50,993 (the 4-hour EMA 200) |
+| no | Daily trend is up | Daily EMA 50: 54,346 | above 67,096 (the daily EMA 200) |
+| no | Price is above its 9-month average | BTC price: 49,468 | above 69,636 (the 9-month average) |
 
 ## Conditions to short ETH (1 of 2 met)
 
 | Met | Condition | Now | Needed |
 |---|---|---|---|
-| yes | BTC has fallen from its recent high | Fall from the 35-day high: 19.9% (price 49,383, high 61,673) | more than 10% |
-| no | Daily momentum is falling | Daily MACD: -1,219 | below -2,186 (its signal line) |
+| yes | BTC has fallen from its recent high | Fall from the 35-day high: 19.8% (price 49,468, high 61,663) | more than 10% |
+| no | Daily momentum is falling | Daily MACD: -1,058 | below -1,960 (its signal line) |
 
 ## Open positions
 
