@@ -1,37 +1,37 @@
 {
-  "updated_utc": "2027-01-01 22:11",
-  "last_closed_candle_utc": "2027-01-01 20:00:00",
+  "updated_utc": "2027-01-02 05:55",
+  "last_closed_candle_utc": "2027-01-02 04:00:00",
   "paper_start_utc": "2026-12-30 16:00:00",
   "started": true,
   "state": "waiting",
-  "value": 10000.0,
-  "return_since_start": 0.0,
+  "value": 10000.95,
+  "return_since_start": 9.472795992104821e-05,
   "worst_fall_since_start": 0.0,
-  "btc_price": 49089.83,
-  "eth_price": 1611.44,
-  "btc_since_start": 0.0040516046268757044,
+  "btc_price": 47291.41,
+  "eth_price": 1544.48,
+  "btc_since_start": -0.03273211384990582,
   "conditions": {
     "long": [
       {
         "name": "4-hour trend is up",
         "what": "4-hour EMA 50",
         "met": false,
-        "now": "48,877",
-        "need": "above 50,956 (the 4-hour EMA 200)"
+        "now": "48,758",
+        "need": "above 50,884 (the 4-hour EMA 200)"
       },
       {
         "name": "Daily trend is up",
         "what": "Daily EMA 50",
         "met": false,
-        "now": "54,346",
-        "need": "above 67,096 (the daily EMA 200)"
+        "now": "54,073",
+        "need": "above 66,900 (the daily EMA 200)"
       },
       {
         "name": "Price is above its 9-month average",
         "what": "BTC price",
         "met": false,
-        "now": "49,090",
-        "need": "above 69,610 (the 9-month average)"
+        "now": "47,291",
+        "need": "above 69,584 (the 9-month average)"
       }
     ],
     "short": [
@@ -39,18 +39,20 @@
         "name": "BTC has fallen from its recent high",
         "what": "Fall from the 35-day high",
         "met": true,
-        "now": "19.8% (price 49,090, high 61,223)",
+        "now": "22.8% (price 47,291, high 61,223)",
         "need": "more than 10%"
       },
       {
         "name": "Daily momentum is falling",
         "what": "Daily MACD",
         "met": false,
-        "now": "-1,058",
-        "need": "below -1,960 (its signal line)"
+        "now": "-1,080",
+        "need": "below -1,784 (its signal line)"
       }
     ]
   },
   "positions": [],
-  "keltner_positions_x": {}
+  "keltner_positions_x": {
+    "BTC": -0.11275
+  }
 }
